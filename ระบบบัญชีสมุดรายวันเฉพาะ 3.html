@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ระบบบัญชีสมุดรายวันเฉพาะ</title>
+<meta name="claude:search" content="เว็บแอปบัญชีภาษาไทยสำหรับวิชาการบัญชีเบื้องต้น มีสมุดรายวันเฉพาะ 5 เล่ม (ซื้อ ขาย รับเงิน จ่ายเงิน ทั่วไป) ผ่านรายการอัตโนมัติไปบัญชีแยกประเภทและบัญชีย่อยลูกหนี้เจ้าหนี้ พร้อมงบทดลองที่แจ้งเตือนเมื่อไม่สมดุล ใช้ข้อมูลสมมติของร้านอุปกรณ์กีฬา">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f7fa;--pn:#fff;--ink:#14213d;--mu:#5b6779;--ln:#d5dce6;--ac:#0b7a5c;--bt:#fff;--bad:#c0392b;--okb:#e3f4ee;--badb:#fbe9e7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1620;--pn:#17212e;--ink:#e6ecf3;--mu:#9aa8ba;--ln:#2a3647;--ac:#3fbf99;--bt:#06231a;--bad:#ff8a7a;--okb:#12352b;--badb:#3a1d1a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1620;--pn:#17212e;--ink:#e6ecf3;--mu:#9aa8ba;--ln:#2a3647;--ac:#3fbf99;--bt:#06231a;--bad:#ff8a7a;--okb:#12352b;--badb:#3a1d1a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.w{max-width:780px;margin:auto;padding:14px}
+h1{font-size:1.35rem;margin:.2rem 0}h2{font-size:1.15rem;margin:.8rem 0 .2rem}h3{font-size:1rem;margin:1rem 0 0}
+.m{color:var(--mu);font-size:.9rem;margin:.2rem 0}
+.bn{background:var(--okb);color:var(--ac);border-left:4px solid var(--ac);padding:.5rem .75rem;margin:.6rem 0;font-weight:600}
+.er{background:var(--badb);color:var(--bad);border-left:4px solid var(--bad);padding:.5rem .75rem;margin:.6rem 0;font-weight:600}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+button{border:1px solid var(--ac);background:var(--ac);color:var(--bt);border-radius:6px;padding:.45rem .8rem;cursor:pointer}
+button.g{background:none;color:var(--ac)}
+button.x{background:none;border:none;color:var(--mu);padding:0 .4rem;float:right}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:8px 0;border-bottom:1px solid var(--ln)}
+nav button{flex:none;background:none;color:var(--ink);border-color:var(--ln)}
+nav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cd{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:10px 12px;margin:10px 0}
+.rw{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+.ac,.sb{grid-column:1/-1}
+input,select,textarea{width:100%;background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:.4rem .5rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td,th{padding:4px 6px;border-bottom:1px solid var(--ln);text-align:left}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style></head>
+<body><div class="w">
+<h1>ระบบบัญชีสมุดรายวันเฉพาะ</h1>
+<p class="m">ร้านสปอร์ตพอยท์ (กิจการสมมติ) ร้านอุปกรณ์กีฬา ซื้อมาขายไป ไม่มี VAT ใช้ข้อมูลสมมติทั้งหมด</p>
+<div class="bn">กดปุ่มโหลดตัวอย่างเพื่อดูรายการค้า</div>
+<p><button onclick="ld()">โหลดตัวอย่าง</button> <button class="g" id="cl" onclick="cl()">ล้างข้อมูล</button></p>
+<nav></nav><main id="v"></main>
+</div>
+<script>
+const A={1101:'เงินสด',1102:'เงินฝากธนาคาร',1103:'ลูกหนี้การค้า (คุม)',1104:'สินค้าคงเหลือ',1201:'อุปกรณ์ร้านค้า',2101:'เจ้าหนี้การค้า (คุม)',2103:'เงินรับล่วงหน้าจากลูกค้า',3101:'ทุน',3102:'ถอนใช้ส่วนตัว',4101:'ขาย',4102:'รับคืนสินค้า',4104:'รายได้ค่าบริการ',5101:'ต้นทุนขาย',5201:'เงินเดือน',5202:'ค่าเช่า',5204:'วัสดุสิ้นเปลืองใช้ไป',5205:'ค่าโฆษณา'};
+const S={1103:['โรงเรียน ก','ลูกค้า ข','ลูกค้า ค'],2101:['ซัพพลายเออร์ ก','ซัพพลายเออร์ ข']};
+const B={
+purchase:{n:'ซื้อ',h:'ซื้อสินค้าเชื่อ: เดบิต 1104 สินค้าคงเหลือ / เครดิต 2101 เจ้าหนี้ (เลือกเจ้าหนี้ย่อย)',why:'ซื้อสินค้าเป็นเงินเชื่อ',d:['1104'],c:['2101']},
+sales:{n:'ขาย',h:'ขายสินค้าเชื่อ: เดบิต 1103 ลูกหนี้ (เลือกลูกหนี้ย่อย) / เครดิต 4101 ขาย และใส่ต้นทุนสินค้า ระบบบันทึกต้นทุนขายให้เอง',why:'ขายสินค้าเป็นเงินเชื่อ',d:['1103'],c:['4101'],k:1},
+receipts:{n:'รับเงิน',h:'รายการที่เงินสดหรือเงินฝากธนาคารเพิ่มขึ้น (เดบิต 1101 หรือ 1102) รวมขายสด ถ้าขายสดใส่ต้นทุนสินค้าด้วย',why:'มีการรับเงินสดหรือเงินโอนเข้ากิจการ',d:['1101','1102'],cn:['1101','1102'],k:1},
+payments:{n:'จ่ายเงิน',h:'รายการที่เงินสดหรือเงินฝากธนาคารลดลง (เครดิต 1101 หรือ 1102) ส่วนลดรับเครดิต 1104 ได้',why:'มีการจ่ายเงินสดหรือเงินโอนออกจากกิจการ',c:['1101','1102','1104'],dn:['1101','1102']},
+general:{n:'ทั่วไป',h:'รายการที่ลงสมุดเฉพาะ 4 เล่มไม่ได้ เช่น รับคืนสินค้า ห้ามมีเงินสดหรือเงินฝากธนาคาร',why:'ไม่เข้าเงื่อนไขของสมุดเฉพาะ 4 เล่ม',no:['1101','1102']}};
+const T={purchase:'สมุดซื้อ',sales:'สมุดขาย',receipts:'สมุดรับเงิน',payments:'สมุดจ่ายเงิน',general:'สมุดทั่วไป',led:'แยกประเภท',tb:'งบทดลอง'};
+const d=(a,v,s='')=>({a:''+a,d:v,c:0,s}),c=(a,v,s='')=>({a:''+a,d:0,c:v,s}),k=(x,y)=>[{...d(5101,x),k:1},{...c(1104,x),k:1}];
+const SM=[
+[1,'receipts','เจ้าของนำเงินสดและเงินฝากธนาคารมาลงทุน','เงินสดและเงินโอนเข้ากิจการ',[d(1101,200000),d(1102,300000),c(3101,500000)]],
+[3,'payments','ซื้อชั้นวางสินค้าและเครื่อง POS เงินสด','จ่ายเงินสด',[d(1201,45000),c(1101,45000)]],
+[5,'purchase','ซื้อสินค้าเชื่อ เงื่อนไข 2/10, n/30','ซื้อสินค้าเงินเชื่อ',[d(1104,120000),c(2101,120000,'ซัพพลายเออร์ ก')]],
+[6,'payments','จ่ายค่าขนส่งเข้า','จ่ายเงินสด',[d(1104,1500),c(1101,1500)]],
+[8,'payments','ซื้อวัสดุสิ้นเปลืองเงินสด','จ่ายเงินสด',[d(5204,3200),c(1101,3200)]],
+[10,'receipts','ขายสดหน้าร้าน รับโอนธนาคาร','ขายสดคือรับเงินโอน',[d(1102,28500),c(4101,28500),...k(17000)]],
+[12,'payments','จ่ายชำระซัพพลายเออร์ ก ภายในส่วนลด 2/10','จ่ายโอนธนาคาร',[d(2101,120000,'ซัพพลายเออร์ ก'),c(1102,117600),c(1104,2400)]],
+[14,'sales','ขายเชื่อให้โรงเรียน ก','ขายสินค้าเงินเชื่อ',[d(1103,40000,'โรงเรียน ก'),c(4101,40000),...k(24000)]],
+[16,'general','โรงเรียน ก คืนลูกฟุตบอลชำรุด','รายการรับคืนไม่เข้าสมุดเฉพาะ',[d(4102,2000),c(1103,2000,'โรงเรียน ก'),d(1104,1200),c(5101,1200)]],
+[18,'receipts','รับเงินมัดจำสั่งทำเสื้อทีม','รับเงินสดล่วงหน้า',[d(1101,5000),c(2103,5000)]],
+[20,'receipts','รับค่าบริการขึ้นเอ็นและสกรีนชื่อ','รับเงินสด',[d(1101,4200),c(4104,4200)]],
+[22,'payments','จ่ายค่าโฆษณาออนไลน์','ตัดบัญชีธนาคาร',[d(5205,3500),c(1102,3500)]],
+[25,'receipts','รับชำระหนี้จากโรงเรียน ก','รับเงินโอนจากลูกหนี้',[d(1102,38000),c(1103,38000,'โรงเรียน ก')]],
+[28,'payments','เจ้าของถอนเงินสดใช้ส่วนตัว','จ่ายเงินสด',[d(3102,10000),c(1101,10000)]],
+[30,'payments','จ่ายเงินเดือนและค่าเช่า','จ่ายโอนธนาคาร',[d(5201,15000),d(5202,12000),c(1102,27000)]]];
+const q=s=>document.querySelector(s),f=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),esc=s=>s.replace(/[&<>"]/g,m=>'&#'+m.charCodeAt(0)+';'),rd=x=>Math.round(x*100)/100;
+let E=[],tab='purchase',LS='1101',cf=0;
+try{const x=JSON.parse(localStorage.getItem('ac101'));if(Array.isArray(x))E=x}catch(x){}
+const sv=()=>{try{localStorage.setItem('ac101',JSON.stringify(E))}catch(x){}};
+const bal=(a,s)=>{let t=0;E.forEach(x=>x.L.forEach(l=>{if(l.a==a&&(!s||l.s==s))t+=l.d-l.c}));return rd(t)};
+const fb=x=>f(Math.abs(x))+(x>0?' (ด)':x<0?' (ค)':'');
+function ld(){E=SM.map(x=>({day:x[0],b:x[1],t:x[2],w:x[3],L:x[4]}));sv();R()}
+function cl(){if(cf){E=[];sv();cf=0;q('#cl').textContent='ล้างข้อมูล';R()}else{cf=1;q('#cl').textContent='กดอีกครั้งเพื่อยืนยันล้าง';setTimeout(()=>{cf=0;q('#cl').textContent='ล้างข้อมูล'},3000)}}
+function chk(b,L){const r=B[b],e=[];let D=0,C=0;if(L.length<2)return['ต้องมีอย่างน้อย 2 บรรทัดที่ใส่จำนวนเงิน'];
+for(const l of L){D+=l.d;C+=l.c;const x=l.d?'d':'c';
+if(l.d&&l.c)e.push('บัญชี '+l.a+' ใส่ทั้งเดบิตและเครดิตในบรรทัดเดียว');
+if(S[l.a]&&!l.s)e.push('ต้องเลือกบัญชีย่อยของ '+l.a);
+if((r[x]&&!r[x].includes(l.a))||(r[x+'n']&&r[x+'n'].includes(l.a))||(r.no&&r.no.includes(l.a)))e.push('สมุดรายวัน'+r.n+': '+(l.d?'เดบิต ':'เครดิต ')+l.a+' '+A[l.a]+' ลงสมุดเล่มนี้ไม่ได้ (ดูคำอธิบายด้านบน)')}
+if(Math.abs(D-C)>.004)e.push('เดบิตรวม '+f(D)+' ไม่เท่ากับเครดิตรวม '+f(C));return[...new Set(e)]}
+const rowH=()=>'<div class="rw"><select class="ac">'+Object.keys(A).map(a=>`<option value="${a}">${a} ${A[a]}</option>`).join('')+'</select><select class="sb" hidden></select><input class="dr" type="number" inputmode="decimal" min="0" step="any" placeholder="เดบิต"><input class="cr" type="number" inputmode="decimal" min="0" step="any" placeholder="เครดิต"></div>';
+document.addEventListener('change',e=>{if(e.target.classList.contains('ac')){const s=e.target.nextElementSibling,l=S[e.target.value];s.hidden=!l;s.innerHTML=l?l.map(x=>`<option>${x}</option>`).join(''):''}});
+const addRow=()=>q('#f p').insertAdjacentHTML('beforebegin',rowH());
+function add(b){const L=[...document.querySelectorAll('#f .rw')].filter(r=>r.querySelector('.ac')).map(r=>{const s=r.querySelector('.sb');return{a:r.querySelector('.ac').value,s:s.hidden?'':s.value,d:+r.querySelector('.dr').value||0,c:+r.querySelector('.cr').value||0}}).filter(l=>l.d||l.c);
+const e=chk(b,L);if(e.length){q('#er').innerHTML='<div class="er">'+e.join('<br>')+'</div>';return}
+const t=B[b].k?+q('#k').value||0:0;if(t>0)L.push(...k(t));
+E.push({day:+q('#dy').value||1,b,t:q('#ds').value.trim()||'รายการค้า',w:q('#wy').value.trim()||B[b].why,L});sv();R()}
+const en=x=>`<div class="cd"><b>วันที่ ${x.day}</b> ${esc(x.t)}<button class="x" onclick="E.splice(${E.indexOf(x)},1);sv();R()">ลบ</button><div style="overflow-x:auto"><table><tr><th>บัญชี<th class="n">เดบิต<th class="n">เครดิต</tr>${x.L.map(l=>`<tr><td>${l.a} ${A[l.a]}${l.s?' / '+esc(l.s):''}${l.k?' (ต้นทุน)':''}</td><td class="n">${l.d?f(l.d):''}</td><td class="n">${l.c?f(l.c):''}</td></tr>`).join('')}</table></div><p class="m">เหตุผลที่ลงสมุดนี้: ${esc(x.w)} | ผ่านรายการแล้ว</p></div>`;
+function bk(b){const r=B[b],L=E.filter(x=>x.b==b).sort((x,y)=>x.day-y.day);
+return `<h2>สมุดรายวัน${r.n}</h2><p class="m">${r.h}</p><div class="cd" id="f"><b>บันทึกรายการ</b><div class="rw"><input id="dy" type="number" min="1" max="31" placeholder="วันที่ (1-31)"><input id="ds" placeholder="คำอธิบายรายการ"></div>${rowH()}${rowH()}<p><button class="g" onclick="addRow()">+ เพิ่มบรรทัด</button></p>${r.k?'<div class="rw"><input id="k" type="number" min="0" step="any" placeholder="ต้นทุนสินค้า (ถ้ามี)"></div>':''}<textarea id="wy" rows="2" placeholder="เหตุผลที่ลงสมุดเล่มนี้ (ไม่กรอกจะใช้ค่าเริ่มต้น)"></textarea><div id="er"></div><p><button onclick="add('${b}')">บันทึกและผ่านรายการ</button></p></div>`+(L.length?L.map(en).join(''):'<p class="m">ยังไม่มีรายการ กดปุ่มโหลดตัวอย่างด้านบน</p>')}
+const rc=()=>'<h3>เทียบบัญชีย่อยกับบัญชีคุม</h3><div class="cd" style="overflow-x:auto"><table><tr><th>บัญชีคุม<th class="n">ยอดคุม<th class="n">รวมย่อย<th>ผล</tr>'+Object.keys(S).map(a=>{const x=bal(a),s=rd(S[a].reduce((t,n)=>t+bal(a,n),0));return `<tr><td>${a} ${A[a]}</td><td class="n">${fb(x)}</td><td class="n">${fb(s)}</td><td>${x==s?'ตรงกัน':'ไม่ตรง'}</td></tr>`}).join('')+'</table></div>';
+function lv(){const[a,sb]=LS.split('|');let b=0,r='';E.slice().sort((x,y)=>x.day-y.day).forEach(x=>x.L.forEach(l=>{if(l.a==a&&(!sb||l.s==sb)){b+=l.d-l.c;r+=`<tr><td>${x.day}</td><td>${esc(x.t)} (${B[x.b].n})</td><td class="n">${l.d?f(l.d):''}</td><td class="n">${l.c?f(l.c):''}</td><td class="n">${fb(rd(b))}</td></tr>`}}));
+const o=Object.keys(A).map(a=>`<option value="${a}"${a==LS?' selected':''}>${a} ${A[a]}</option>`+(S[a]||[]).map(n=>`<option value="${a}|${n}"${a+'|'+n==LS?' selected':''}>(ย่อย) ${n}</option>`).join('')).join('');
+return `<h2>บัญชีแยกประเภท</h2><p class="m">เลือกบัญชีทั่วไปหรือบัญชีย่อยลูกหนี้และเจ้าหนี้</p><select onchange="LS=this.value;R()">${o}</select><div class="cd" style="overflow-x:auto"><table><tr><th>วันที่<th>รายการ<th class="n">เดบิต<th class="n">เครดิต<th class="n">คงเหลือ</tr>${r||'<tr><td colspan="5" class="m">ไม่มีรายการ</td></tr>'}</table></div>`+rc()}
+function tv(){let D=0,C=0,r='';Object.keys(A).forEach(a=>{const b=bal(a);if(!b)return;b>0?D+=b:C-=b;r+=`<tr><td>${a} ${A[a]}</td><td class="n">${b>0?f(b):''}</td><td class="n">${b<0?f(-b):''}</td></tr>`});D=rd(D);C=rd(C);const ok=D==C,bd=E.some(x=>x.bad);
+return `<h2>งบทดลอง</h2>`+(E.length?'':'<p class="m">ยังไม่มีรายการ กดปุ่มโหลดตัวอย่างด้านบน</p>')+`<div class="${ok?'bn':'er'}">${ok?'สมดุล: เดบิตรวมเท่ากับเครดิตรวม':'เตือน: เดบิตไม่เท่ากับเครดิต ต่างกัน '+f(Math.abs(D-C))+' บาท'}</div><div class="cd" style="overflow-x:auto"><table><tr><th>บัญชี<th class="n">เดบิต<th class="n">เครดิต</tr>${r}<tr><th>รวม<th class="n">${f(D)}<th class="n">${f(C)}</tr></table></div>`+rc()+`<p><button class="g" onclick="bad()">${bd?'ลบรายการทดสอบ':'จำลองข้อผิดพลาดเพื่อทดสอบการแจ้งเตือน'}</button></p>`}
+function bad(){E.some(x=>x.bad)?E=E.filter(x=>!x.bad):E.push({day:31,b:'general',t:'รายการทดสอบ (เดบิตอย่างเดียว)',w:'ทดสอบการแจ้งเตือนงบทดลอง',bad:1,L:[{a:'1101',d:100,c:0,s:''}]});sv();R()}
+function R(){q('nav').innerHTML=Object.keys(T).map(x=>`<button class="${x==tab?'on':''}" onclick="tab='${x}';R();scrollTo(0,0)">${T[x]}</button>`).join('');q('#v').innerHTML=B[tab]?bk(tab):tab=='led'?lv():tv()}
+R();
+</script></body></html>
